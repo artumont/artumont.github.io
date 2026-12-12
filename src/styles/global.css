@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* Tokyo Night Storm palette */
+@theme {
+  --color-bg: #24283b;
+  --color-bg-dark: #1f2335;
+  --color-bg-dark1: #1b1e2d;
+  --color-bg-highlight: #292e42;
+  --color-fg: #c0caf5;
+  --color-fg-dark: #a9b1d6;
+  --color-fg-gutter: #3b4261;
+  --color-comment: #565f89;
+  --color-dark3: #545c7e;
+  --color-dark5: #737aa2;
+  --color-terminal-black: #414868;
+
+  --color-blue: #7aa2f7;
+  --color-blue0: #3d59a1;
+  --color-blue1: #2ac3de;
+  --color-blue2: #0db9d7;
+  --color-blue5: #89ddff;
+  --color-blue6: #b4f9f8;
+  --color-blue7: #394b70;
+  --color-cyan: #7dcfff;
+  --color-green: #9ece6a;
+  --color-green1: #73daca;
+  --color-green2: #41a6b5;
+  --color-magenta: #bb9af7;
+  --color-magenta2: #ff007c;
+  --color-orange: #ff9e64;
+  --color-purple: #9d7cd8;
+  --color-red: #f7768e;
+  --color-red1: #db4b4b;
+  --color-teal: #1abc9c;
+  --color-yellow: #e0af68;
+
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-fg);
+
+  --radius-card: 1.5rem;
+
+  --color-git-add: #449dab;
+  --color-git-change: #6183bb;
+  --color-git-delete: #914c54;
+
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+}
+
+/* Frosted surface used by cards, panels and the navbar */
+@utility card {
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--color-bg) 10%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-shadow:
+    0 1px 14px var(--color-bg),
+    0 0 4px var(--color-bg);
+}
