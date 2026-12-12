@@ -1,0 +1,65 @@
+---
+import Card from "./Card.astro";
+
+const links = [
+  { href: "https://github.com/artumont", label: "github" },
+  { href: "mailto:hello@artumont.online", label: "email" },
+];
+---
+
+<section
+  id="top"
+  class="mx-auto w-full max-w-6xl px-8 pt-5 pb-20 font-mono"
+>
+  <div class="flex flex-col gap-6 md:flex-row md:items-start">
+  <Card class="w-fit max-w-2xl px-8 py-8">
+    <p class="text-sm text-comment">
+      <span class="text-green">~</span> <span class="text-blue">/</span>whoami
+    </p>
+
+    <h1 class="mt-5 text-4xl font-semibold tracking-tight text-fg sm:text-5xl">
+      artumont<span class="text-blue">.</span>
+    </h1>
+
+    <p class="mt-5 text-base leading-7 text-fg-dark sm:text-lg sm:leading-8">
+      Backend engineer. I build APIs, queues and infrastructure that stay boring
+      under load.
+    </p>
+
+    <div class="mt-9 flex flex-wrap items-center gap-3 text-sm">
+      <a
+        href="#projects"
+        class="rounded-md bg-blue px-4 py-2 font-medium text-bg-dark transition-colors hover:bg-blue1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+      >
+        projects
+      </a>
+      {
+        links.map(({ href, label }) => (
+          <a
+            href={href}
+            class="rounded-md border border-fg-gutter px-4 py-2 text-fg-dark transition-colors hover:bg-bg-highlight hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+          >
+            {label}
+          </a>
+        ))
+      }
+    </div>
+
+    <p class="mt-14 text-xs tracking-wide text-comment">
+      go · typescript · postgres · redis · kubernetes
+    </p>
+  </Card>
+
+  <Card
+    class="hidden w-96 shrink-0 items-center justify-center overflow-hidden p-4 sm:flex sm:self-stretch"
+  >
+    <img
+      src="/pfp.png"
+      alt="artumont"
+      width="440"
+      height="440"
+      class="aspect-square h-full w-auto max-w-full rounded-full border-2 border-fg-gutter object-cover"
+    />
+  </Card>
+  </div>
+</section>
