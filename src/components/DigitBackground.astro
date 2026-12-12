@@ -1,0 +1,190 @@
+---
+---
+<canvas
+  id="digit-bg"
+  class="pointer-events-none fixed inset-0 -z-10 h-full w-full"
+  aria-hidden="true"></canvas>
+<div id="digit-vignette" class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true"></div>
+
+<style>
+  #digit-bg {
+    filter: blur(1px);
+  }
+
+  #digit-vignette {
+    background: radial-gradient(
+      ellipse at center,
+      transparent 55%,
+      color-mix(in oklab, var(--color-bg) 85%, transparent) 100%
+    );
+  }
+</style>
+
+<script>
+  const FONT_SIZE = 18;
+  const CELL_W = 20;
+  const CELL_H = 26;
+  const RAIN_TICK_MS = 60;
+
+  const canvas = document.getElementById("digit-bg");
+  if (canvas instanceof HTMLCanvasElement) init(canvas);
+
+  function init(canvas: HTMLCanvasElement) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const readVar = (name: string, fallback: string) =>
+      getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
+      fallback;
+
+    const palette = {
+      zero: readVar("--color-fg-gutter", "#3b4261"),
+      blue: readVar("--color-blue", "#7aa2f7"),
+      cyan: readVar("--color-cyan", "#7dcfff"),
+      magenta: readVar("--color-magenta", "#bb9af7"),
+      mono: readVar("--font-mono", "monospace"),
+    };
+
+    const pickDigit = () => String((Math.random() * 10) | 0);
+    const pickHeadTint = () => {
+      const n = Math.random();
+      return n < 0.5 ? palette.cyan : n < 0.85 ? palette.blue : palette.magenta;
+    };
+
+    let cols = 0;
+    let rows = 0;
+    let glyphs: string[] = [];
+    let tints: string[] = [];
+    const dirty = new Set<number>();
+
+    type Drop = { y: number; speed: number; len: number };
+    let drops: Drop[] = [];
+    let lastRain = 0;
+
+    const paint = (idx: number) => {
+      const c = idx % cols;
+      const r = (idx / cols) | 0;
+      ctx.clearRect(c * CELL_W, r * CELL_H, CELL_W, CELL_H);
+      ctx.fillStyle = tints[idx];
+      ctx.fillText(glyphs[idx], c * CELL_W + CELL_W / 2, r * CELL_H + CELL_H / 2);
+    };
+
+    const resetCell = (idx: number) => {
+      glyphs[idx] = "0";
+      tints[idx] = palette.zero;
+      dirty.add(idx);
+    };
+
+    const drawZeroGrid = () => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = palette.zero;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          ctx.fillText("0", c * CELL_W + CELL_W / 2, r * CELL_H + CELL_H / 2);
+        }
+      }
+    };
+
+    const newDrop = (): Drop => ({
+      y: -Math.random() * rows,
+      speed: 0.4 + Math.random() * 1.2,
+      len: 6 + Math.floor(Math.random() * 20),
+    });
+
+    const initDrops = () => {
+      drops = Array.from({ length: cols }, () => newDrop());
+    };
+
+    // Falling trails that recolor the 0 grid, then hand the cells back.
+    const rainTick = () => {
+      for (let c = 0; c < cols; c++) {
+        const drop = drops[c];
+        if (!drop) continue;
+
+        const oldHead = Math.floor(drop.y);
+        const oldTail = oldHead - drop.len;
+        drop.y += drop.speed;
+        const head = Math.floor(drop.y);
+        const tail = head - drop.len;
+
+        if (tail > rows) {
+          drops[c] = newDrop();
+          continue;
+        }
+
+        for (let r = Math.max(0, oldTail); r <= Math.min(rows - 1, tail - 1); r++) {
+          resetCell(r * cols + c);
+        }
+
+        for (let r = Math.max(0, oldHead + 1); r <= Math.min(rows - 1, head); r++) {
+          const idx = r * cols + c;
+          glyphs[idx] = pickDigit();
+          tints[idx] = pickHeadTint();
+          dirty.add(idx);
+        }
+
+        if (oldHead >= 0 && oldHead < rows && oldHead > tail) {
+          const idx = oldHead * cols + c;
+          if (glyphs[idx] !== "0") {
+            tints[idx] = palette.blue;
+            dirty.add(idx);
+          }
+        }
+
+        if (Math.random() < 0.5) {
+          const lo = Math.max(0, tail);
+          const hi = Math.min(rows - 1, head);
+          if (hi > lo) {
+            const r = lo + Math.floor(Math.random() * (hi - lo));
+            const idx = r * cols + c;
+            if (glyphs[idx] !== "0") {
+              glyphs[idx] = pickDigit();
+              dirty.add(idx);
+            }
+          }
+        }
+      }
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = `${FONT_SIZE}px ${palette.mono}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      cols = Math.ceil(w / CELL_W);
+      rows = Math.ceil(h / CELL_H);
+      const n = cols * rows;
+      glyphs = new Array(n).fill("0");
+      tints = new Array(n).fill(palette.zero);
+      dirty.clear();
+
+      drawZeroGrid();
+      initDrops();
+    };
+
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      if (now - lastRain < RAIN_TICK_MS) return;
+      lastRain = now;
+      rainTick();
+
+      for (const idx of dirty) paint(idx);
+      dirty.clear();
+    };
+
+    window.addEventListener("resize", resize);
+
+    resize();
+    requestAnimationFrame(frame);
+  }
+</script>
