@@ -1,0 +1,76 @@
+<dialog
+  id="resume-modal"
+  tabindex="-1"
+  aria-label="resume"
+  class="m-auto w-[min(64rem,94vw)] bg-transparent p-0 text-fg outline-none backdrop:bg-bg-dark/80 backdrop:backdrop-blur-sm"
+>
+  <div
+    class="rounded-lg border border-fg-gutter bg-bg-dark/95 font-mono shadow-2xl shadow-bg-dark1"
+  >
+    <header class="flex items-center gap-3 border-b border-fg-gutter px-5 py-3 text-sm">
+      <span class="truncate text-comment">
+        <span class="text-green">~</span>
+        <span class="text-blue">/</span>cv<span class="text-fg-gutter">$</span>{" "}
+        cat resume.pdf
+      </span>
+      <button
+        type="button"
+        data-resume-close
+        aria-label="close resume"
+        class="ml-auto cursor-pointer text-comment transition-colors hover:text-red focus-visible:text-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+      >
+        [x]
+      </button>
+    </header>
+
+    <iframe
+      src="/cv.pdf#view=FitH"
+      title="Arturo Montes resume"
+      class="h-[65vh] w-full bg-bg-dark sm:h-[70vh]"
+    ></iframe>
+
+    <footer class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-fg-gutter px-5 py-2.5 text-sm text-comment">
+      <a
+        href="/cv.pdf"
+        download="artumont-cv.pdf"
+        class="transition-colors hover:text-blue focus-visible:text-blue"
+      >
+        [download]
+      </a>
+      <a
+        href="/cv.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="transition-colors hover:text-blue focus-visible:text-blue"
+      >
+        [open in tab]
+      </a>
+      <span class="ml-auto text-comment">[esc] close</span>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById("resume-modal");
+
+  if (dialog instanceof HTMLDialogElement) {
+    const triggers = document.querySelectorAll("[data-resume-open]");
+
+    triggers.forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        dialog.showModal();
+        dialog.focus();
+      });
+    });
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+      else if (
+        event.target instanceof Element &&
+        event.target.closest("[data-resume-close]")
+      ) {
+        dialog.close();
+      }
+    });
+  }
+</script>

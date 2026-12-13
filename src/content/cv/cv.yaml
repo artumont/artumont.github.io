@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=./cv.schema.json
+profile:
+  name: Arturo Montes
+  title: Backend & DevOps Engineer
+  location: Nuevo León, México
+  email: artumontg@gmail.com
+  phone: "+52 81 2446 4219"
+  website: https://artumont.online
+  github: https://github.com/artumont
+  linkedin: https://www.linkedin.com/in/artumont/
+  summary: >-
+    Backend and DevOps engineer. I build APIs, queues and the infrastructure
+    they run on, and keep all of it boring under load.
+
+skills:
+  - group: Backend
+    items: Python, FastAPI, Go, REST API design, distributed systems
+  - group: Data
+    items: PostgreSQL, Redis, MinIO (S3), SQL
+  - group: Infrastructure
+    items: Docker, Kubernetes, Terraform, Ansible, Proxmox, Cloudflare
+  - group: Delivery
+    items: GitHub Actions, GitLab CI, GHCR, OIDC / SSO, JWT, RBAC
+  - group: Observability
+    items: Prometheus, Grafana, Loki
+
+experience:
+  - title: Backend & DevOps Engineer
+    company: Servicios de Automatización e Instrumentación SA de CV
+    location: Nuevo León, México
+    period: Nov 2025 - Present
+    highlights:
+      - >-
+        Designed SiaERP's deployment method: per-service OCI images on GHCR,
+        a webhook with idempotency, auth and streaming logs, and tag-based
+        rollback.
+      - >-
+        Built the ERP backend in FastAPI, PostgreSQL and Redis: nine modules
+        covering clients, projects, quotations, purchase orders, time
+        tracking, expenses, analytics and administration, serving 20 internal
+        users.
+      - >-
+        Managed production on a VPS with Docker, Postgres, Redis and MinIO;
+        dev and internal services run on Proxmox LXC over an isolated virtual
+        network with self-hosted GitHub runners.
+      - >-
+        Implemented OIDC single sign-on, including a deep-link exchange for
+        the native app, and put Cloudflare Access with Entra ID and GitHub SSO
+        in front of four services.
+      - >-
+        Built a tool that generates Kinetix motor profiles (.cmf, plain XML)
+        from spec sheets, replacing Rockwell's proprietary software for a
+        motor with no documented profile.
+      - >-
+        Built the Flutter app for Android plus a Cloudflare Worker that serves
+        its updates.
+
+projects:
+  - name: SiaERP
+    stack: Python, FastAPI, PostgreSQL, Redis, S3, Docker, Terraform, Ansible
+    period: Nov 2025 - Present
+    description: >-
+      Internal ERP for an industrial automation firm. A nine-module system
+      covering clients, projects, quotations, purchase orders, invoicing,
+      time tracking, expenses, analytics and administration, used daily by
+      20 people.
+  - name: altur-vconstruct
+    stack: Python, FastAPI, WavLM, ONNX, Docker, Next.js
+    period: Sep 2026
+    link: https://github.com/artumont/altur-vconstruct
+    description: >-
+      Real-time voice deepfake detection for phone calls. WavLM-large backbone
+      with an MLP classifier and ONNX inference at ~0.5s latency.
+  - name: EcommerceDocker
+    stack: Node.js, MongoDB, Docker, Kubernetes
+    period: Mar 2025
+    link: https://github.com/artumont/EcommerceDocker
+    description: >-
+      REST API with Docker Compose, health checks and Kubernetes manifests,
+      shipped through GitHub Actions.
+
+education:
+  - institution: Universidad Tecmilenio
+    location: San Nicolás, Nuevo León
+    program: B.Eng. Software Development
+    period: Aug 2024 - Present (5th of 8 semesters)
+
+certifications:
+  - name: AWS Academy Graduate - Cloud Operations
+    issuer: Amazon Web Services (AWS)
+    date: Apr 2026
+  - name: Networking Basics
+    issuer: Cisco
+    date: Feb 2026
+  - name: AWS Academy Graduate - Cloud Foundations
+    issuer: Amazon Web Services (AWS)
+    date: Sep 2024
+
+languages:
+  - name: Spanish
+    level: Native
+  - name: English
+    level: C2 Proficient
