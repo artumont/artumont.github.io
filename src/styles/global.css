@@ -50,6 +50,8 @@
 @layer base {
   html {
     color-scheme: dark;
+    scrollbar-color: var(--color-fg-gutter) var(--color-bg);
+    scrollbar-width: thin;
   }
 
   body {
@@ -57,15 +59,213 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
   }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-fg-gutter);
+    border: 2px solid var(--color-bg);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-blue0);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--color-bg);
+  }
 }
 
 /* Frosted surface used by cards, panels and the navbar */
 @utility card {
   border-radius: var(--radius-card);
-  background: color-mix(in oklab, var(--color-bg) 10%, transparent);
+  background: color-mix(in oklab, var(--color-bg) var(--card-bg, 10%), transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   text-shadow:
     0 1px 14px var(--color-bg),
     0 0 4px var(--color-bg);
+}
+
+/* Long-form styling for blog posts */
+@layer components {
+  .prose {
+    color: var(--color-fg-dark);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .prose > * + * {
+    margin-top: 1.15em;
+  }
+
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    color: var(--color-fg);
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 2.2em;
+    scroll-margin-top: 6rem;
+  }
+
+  .prose h2 {
+    font-size: 1.2rem;
+  }
+
+  .prose h2::before {
+    content: "# ";
+    color: var(--color-blue);
+  }
+
+  .prose h3 {
+    font-size: 1.05rem;
+  }
+
+  .prose h3::before {
+    content: "## ";
+    color: var(--color-fg-gutter);
+  }
+
+  .prose a {
+    color: var(--color-blue);
+    text-decoration: underline;
+    text-decoration-color: var(--color-blue0);
+    text-underline-offset: 3px;
+    transition: color 120ms ease, text-decoration-color 120ms ease;
+  }
+
+  .prose a:hover {
+    color: var(--color-cyan);
+    text-decoration-color: var(--color-cyan);
+  }
+
+  .prose strong {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .prose em {
+    color: var(--color-fg);
+  }
+
+  .prose ul,
+  .prose ol {
+    padding-left: 1.4em;
+  }
+
+  .prose ul {
+    list-style: none;
+  }
+
+  .prose ul > li {
+    position: relative;
+  }
+
+  .prose ul > li::before {
+    content: "-";
+    position: absolute;
+    left: -1.15em;
+    color: var(--color-comment);
+  }
+
+  .prose ol {
+    list-style: decimal;
+  }
+
+  .prose ol > li::marker,
+  .prose ul > li::marker {
+    color: var(--color-comment);
+  }
+
+  .prose li + li {
+    margin-top: 0.4em;
+  }
+
+  .prose blockquote {
+    border-left: 2px solid var(--color-blue0);
+    padding-left: 1rem;
+    color: var(--color-comment);
+  }
+
+  .prose code {
+    background: var(--color-bg-highlight);
+    border-radius: 4px;
+    color: var(--color-magenta);
+    font-size: 0.875em;
+    padding: 0.15em 0.35em;
+    text-shadow: none;
+  }
+
+  .prose pre {
+    background: var(--color-bg-dark1);
+    border: 1px solid var(--color-fg-gutter);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    padding: 1rem 1.15rem;
+    text-shadow: none;
+  }
+
+  .prose pre code {
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    padding: 0;
+  }
+
+  .prose hr {
+    border: 0;
+    border-top: 1px solid var(--color-fg-gutter);
+    margin: 2.5em 0;
+  }
+
+  .prose img {
+    border: 1px solid var(--color-fg-gutter);
+    border-radius: 8px;
+    max-width: 100%;
+  }
+
+  .prose .mermaid-figure {
+    background: var(--color-bg-dark1);
+    border: 1px solid var(--color-fg-gutter);
+    border-radius: 8px;
+    overflow-x: auto;
+    padding: 1rem;
+    text-shadow: none;
+  }
+
+  .prose .mermaid-figure svg {
+    display: block;
+    height: auto;
+    margin: 0 auto;
+    max-width: 100%;
+  }
+
+  .prose table {
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    width: 100%;
+  }
+
+  .prose th,
+  .prose td {
+    border: 1px solid var(--color-fg-gutter);
+    padding: 0.5em 0.75em;
+    text-align: left;
+  }
+
+  .prose th {
+    background: var(--color-bg-highlight);
+    color: var(--color-fg);
+  }
 }
