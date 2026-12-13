@@ -1,18 +1,21 @@
 ---
+import { Image } from "astro:assets";
 import Card from "./Card.astro";
+import pfp from "../assets/pfp.png";
 
 const links = [
+  { href: "mailto:artumontg@gmail.com", label: "email" },
   { href: "https://github.com/artumont", label: "github" },
-  { href: "mailto:hello@artumont.online", label: "email" },
+  { href: "https://linkedin.com/in/artumont", label: "linkedin"},
 ];
 ---
 
 <section
   id="top"
-  class="mx-auto w-full max-w-6xl px-8 pt-5 pb-20 font-mono"
+  class="mx-auto w-full max-w-7xl px-4 pt-5 pb-5 font-mono sm:px-8"
 >
   <div class="flex flex-col gap-6 md:flex-row md:items-start">
-  <Card class="w-fit max-w-2xl px-8 py-8">
+  <Card class="w-full px-5 py-6 sm:min-w-0 sm:flex-1 sm:px-8 sm:py-8">
     <p class="text-sm text-comment">
       <span class="text-green">~</span> <span class="text-blue">/</span>whoami
     </p>
@@ -21,23 +24,26 @@ const links = [
       artumont<span class="text-blue">.</span>
     </h1>
 
-    <p class="mt-5 text-base leading-7 text-fg-dark sm:text-lg sm:leading-8">
-      Backend engineer. I build APIs, queues and infrastructure that stay boring
-      under load.
+    <p class="mt-5 max-w-3xl text-base leading-7 text-fg-dark sm:text-lg sm:leading-8">
+      Backend and DevOps engineer. I build APIs, queues and the infrastructure
+      they run on, all of it boring under load.
     </p>
 
     <div class="mt-9 flex flex-wrap items-center gap-3 text-sm">
-      <a
-        href="#projects"
-        class="rounded-md bg-blue px-4 py-2 font-medium text-bg-dark transition-colors hover:bg-blue1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+      <button
+        type="button"
+        data-resume-open
+        class="cursor-pointer rounded-md bg-blue px-4 py-2 font-medium text-bg-dark transition-colors hover:bg-blue1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue [text-shadow:0_1px_6px_var(--color-bg)]"
       >
-        projects
-      </a>
+        resume
+      </button>
       {
         links.map(({ href, label }) => (
           <a
             href={href}
-            class="rounded-md border border-fg-gutter px-4 py-2 text-fg-dark transition-colors hover:bg-bg-highlight hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+            target={href.startsWith("http") ? "_blank" : undefined}
+            rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+            class="rounded-md border border-fg-gutter px-4 py-2 text-fg-dark transition-colors hover:border-blue hover:text-blue focus-visible:border-blue focus-visible:text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue [text-shadow:0_1px_6px_var(--color-bg)]"
           >
             {label}
           </a>
@@ -46,18 +52,20 @@ const links = [
     </div>
 
     <p class="mt-14 text-xs tracking-wide text-comment">
-      go · typescript · postgres · redis · kubernetes
+      python · go · terraform · docker 
     </p>
   </Card>
 
   <Card
     class="hidden w-96 shrink-0 items-center justify-center overflow-hidden p-4 sm:flex sm:self-stretch"
   >
-    <img
-      src="/pfp.png"
+    <Image
+      src={pfp}
       alt="artumont"
-      width="440"
-      height="440"
+      width={440}
+      height={440}
+      loading="eager"
+      fetchpriority="high"
       class="aspect-square h-full w-auto max-w-full rounded-full border-2 border-fg-gutter object-cover"
     />
   </Card>

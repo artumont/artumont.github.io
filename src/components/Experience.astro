@@ -1,0 +1,67 @@
+---
+import Card from "./Card.astro";
+
+type Role = {
+  title: string;
+  company: string;
+  location: string;
+  duration: string;
+  highlights: string[];
+};
+
+const roles: Role[] = [
+  {
+    title: "backend & devops engineer",
+    company: "Servicios de Automatización e Instrumentación SA de CV",
+    location: "Nuevo León, México · hybrid",
+    duration: "nov 2025 - now",
+    highlights: [
+      "Designed SiaERP's deployment method: per-service OCI images on GHCR, a webhook with idempotency, auth and streaming logs, and tag-based rollback.",
+      "Built the ERP backend in FastAPI, PostgreSQL and Redis: nine modules covering clients, projects, quotations, purchase orders, time tracking, expenses, analytics and administration, serving 20 internal users.",
+      "Managed production on a VPS with Docker, Postgres, Redis and MinIO; dev and internal services run on Proxmox LXC over an isolated virtual network with self-hosted GitHub runners.",
+      "Implemented OIDC single sign-on, including a deep-link exchange for the native app, and put Cloudflare Access with Entra ID and GitHub SSO in front of four services.",
+      "Built a tool that generates Kinetix motor profiles (.cmf, plain XML) from spec sheets, replacing Rockwell's proprietary software for a motor with no documented profile.",
+      "Built the Flutter app for Android plus a Cloudflare Worker that serves its updates.",
+      "Joined technical visits to tier-1 automotive and packaging plants with a three-person team, turning shop-floor problems into IT proposals.",
+    ],
+  },
+];
+---
+
+<section
+  id="experience"
+  class="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-5 font-mono sm:px-8"
+>
+  <Card class="mt-4 px-5 py-6 sm:px-8 sm:py-8">
+    <p class="text-sm text-comment">
+      <span class="text-green">~</span> <span class="text-blue">/</span
+      >experience$ cat work.log
+    </p>
+
+    <ul class="mt-7 space-y-8">
+      {
+        roles.map(({ title, company, location, duration, highlights }) => (
+          <li>
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h2 class="text-base text-fg">{title}</h2>
+              <span class="ml-auto shrink-0 text-sm text-comment">{duration}</span>
+            </div>
+            <p class="mt-1.5 text-sm text-fg-dark">
+              {company} <span class="text-comment">· {location}</span>
+            </p>
+            <ul class="mt-3 space-y-2">
+              {highlights.map((text) => (
+                <li class="flex gap-3 text-sm leading-6 text-fg-dark">
+                  <span aria-hidden="true" class="shrink-0 text-comment">
+                    -
+                  </span>
+                  <span class="max-w-3xl">{text}</span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </Card>
+</section>

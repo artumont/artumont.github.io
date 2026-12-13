@@ -1,0 +1,277 @@
+---
+import { Image } from "astro:assets";
+import Card from "./Card.astro";
+
+// Drop screenshots in src/assets/projects and list the file names below.
+const shots = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/projects/*.{png,jpg,jpeg,webp,avif}",
+  { eager: true },
+);
+
+const shotFor = (file: string) => {
+  const key = Object.keys(shots).find((path) => path.endsWith(`/${file}`));
+  return key ? shots[key].default : undefined;
+};
+
+type Project = {
+  name: string;
+  duration: string;
+  description: string;
+  stack: string[];
+  href: string | null;
+  images?: string[];
+};
+
+const projects: Project[] = [
+  {
+    name: "siaerp",
+    duration: "nov 2025 - now",
+    description:
+      "Internal ERP for an industrial automation firm. A nine-module system covering clients, projects, quotations, purchase orders, invoicing, time tracking, expenses, analytics and administration, used daily by 20 people.",
+    stack: ["python", "fastapi", "postgresql", "redis", "s3", "docker", "terraform", "ansible"],
+    href: null,
+    images: ["siaerp-login.jpeg", "siaerp-dashboard.jpeg"],
+  },
+  {
+    name: "altur-vconstruct",
+    duration: "sep 2026",
+    description:
+      "Real-time voice deepfake detection for phone calls. WavLM-large backbone with an MLP classifier and ONNX inference at ~0.5s latency.",
+    stack: ["python", "fastapi", "wavlm", "onnx", "docker", "next.js"],
+    href: "https://github.com/artumont/altur-vconstruct",
+  },
+  {
+    name: "ecommercedocker",
+    duration: "mar 2025",
+    description:
+      "REST API with Docker Compose, health checks and Kubernetes manifests, shipped through GitHub Actions.",
+    stack: ["node.js", "mongodb", "docker", "kubernetes"],
+    href: "https://github.com/artumont/EcommerceDocker",
+  },
+  {
+    name: "concurrentchatsystem",
+    duration: "mar 2025",
+    description:
+      "Real-time chat with concurrent rooms, backed by Phoenix Channels and WebSockets.",
+    stack: ["elixir", "phoenix", "websockets", "next.js"],
+    href: "https://github.com/artumont/ConcurrentChatSystem",
+  },
+];
+
+const showcases = projects
+  .map((project) => ({
+    name: project.name,
+    shots: (project.images ?? [])
+      .map((file) => ({ file, image: shotFor(file) }))
+      .filter(
+        (entry): entry is { file: string; image: ImageMetadata } =>
+          Boolean(entry.image),
+      ),
+  }))
+  .filter((project) => project.shots.length > 0);
+---
+
+<section
+  id="projects"
+  class="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-5 font-mono sm:px-8"
+>
+  <Card class="mt-4 px-5 py-6 sm:px-8 sm:py-8">
+    <p class="text-sm text-comment">
+      <span class="text-green">~</span> <span class="text-blue">/</span>projects$
+      ls -l
+    </p>
+
+    <ul class="mt-7 space-y-8">
+      {
+        projects.map(({ name, duration, description, stack, href, images }) => (
+          <li class="group">
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <h2 class="text-base text-fg">
+                {href ? (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                  >
+                    {name}
+                  </a>
+                ) : (
+                  name
+                )}
+              </h2>
+              <span class="ml-auto shrink-0 text-sm text-comment">
+                {duration}
+              </span>
+            </div>
+            <p class="mt-1.5 max-w-3xl text-sm leading-6 text-fg-dark">
+              {description}
+            </p>
+            <p class="mt-1.5 text-sm text-comment">
+              {stack.map((item, i) => (
+                <>
+                  <span class="whitespace-nowrap">
+                    {item}
+                    {i < stack.length - 1 ? " ·" : ""}
+                  </span>{" "}
+                </>
+              ))}
+            </p>
+            <div class="mt-1.5 flex items-center gap-4 text-sm">
+              {href && (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-comment transition-colors hover:text-blue focus-visible:text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                >
+                  github →
+                </a>
+              )}
+              {images?.length ? (
+                <button
+                  type="button"
+                  data-showcase-open={name}
+                  class="cursor-pointer text-comment transition-colors hover:text-blue focus-visible:text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                >
+                  showcase →
+                </button>
+              ) : null}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </Card>
+
+  {
+    showcases.map(({ name, shots: slides }) => (
+      <dialog
+        data-showcase={name}
+        aria-label={`${name} showcase`}
+        tabindex="-1"
+        class="showcase m-auto outline-none w-[min(80rem,92vw)] bg-transparent p-0 text-fg backdrop:bg-bg-dark/80 backdrop:backdrop-blur-sm"
+      >
+        <div class="rounded-lg border border-fg-gutter bg-bg-dark/95 shadow-2xl shadow-bg-dark1">
+          <header class="flex items-center gap-3 border-b border-fg-gutter px-5 py-3 text-sm">
+            <span class="text-comment">
+              <span class="text-green">~</span>
+              <span class="text-blue">/</span>showcase
+              <span class="text-blue">/</span>
+              {name}
+            </span>
+            <span data-counter class="ml-auto text-comment" />
+            <button
+              type="button"
+              data-close
+              aria-label="close showcase"
+              class="cursor-pointer text-comment transition-colors hover:text-red focus-visible:text-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+            >
+              [x]
+            </button>
+          </header>
+
+          <div class="flex items-center justify-center bg-bg-dark px-4 py-6">
+            {slides.map(({ file, image }, i) => (
+              <figure
+                data-slide
+                data-name={file}
+                hidden={i > 0}
+                class="flex max-h-[70vh] w-full items-center justify-center"
+              >
+                <Image
+                  src={image}
+                  alt={`${name} screenshot`}
+                  width={1600}
+                  class="max-h-[70vh] w-auto max-w-full rounded border border-fg-gutter object-contain"
+                />
+              </figure>
+            ))}
+          </div>
+
+          <footer class="flex items-center gap-4 border-t border-fg-gutter px-5 py-2.5 text-sm text-comment">
+            <span data-caption class="truncate" />
+            <span class="ml-auto hidden shrink-0 gap-4 sm:flex">
+              <button
+                type="button"
+                data-prev
+                class="cursor-pointer transition-colors hover:text-blue focus-visible:text-blue"
+              >
+                [←] prev
+              </button>
+              <button
+                type="button"
+                data-next
+                class="cursor-pointer transition-colors hover:text-blue focus-visible:text-blue"
+              >
+                [→] next
+              </button>
+            </span>
+            <span class="shrink-0">[esc] close</span>
+          </footer>
+        </div>
+      </dialog>
+    ))
+  }
+</section>
+
+<script>
+  const dialogs = document.querySelectorAll<HTMLDialogElement>(
+    "dialog[data-showcase]",
+  );
+
+  dialogs.forEach((dialog) => {
+    const slides = Array.from(dialog.querySelectorAll<HTMLElement>("[data-slide]"));
+    const counter = dialog.querySelector("[data-counter]");
+    const caption = dialog.querySelector("[data-caption]");
+    let index = 0;
+
+    const render = () => {
+      slides.forEach((slide, i) => {
+        slide.hidden = i !== index;
+      });
+      if (counter) counter.textContent = `${index + 1}/${slides.length}`;
+      if (caption) caption.textContent = slides[index]?.dataset.name ?? "";
+    };
+
+    const step = (delta: number) => {
+      if (slides.length < 2) return;
+      index = (index + delta + slides.length) % slides.length;
+      render();
+    };
+
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+      else if (event.target instanceof Element) {
+        if (event.target.closest("[data-prev]")) step(-1);
+        else if (event.target.closest("[data-next]")) step(1);
+        else if (event.target.closest("[data-close]")) dialog.close();
+      }
+    });
+
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        step(-1);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        step(1);
+      }
+    });
+
+    render();
+  });
+
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-showcase-open]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const dialog = document.querySelector<HTMLDialogElement>(
+          `dialog[data-showcase="${button.dataset.showcaseOpen}"]`,
+        );
+        if (!dialog) return;
+        dialog.showModal();
+        dialog.focus();
+      });
+    });
+</script>
