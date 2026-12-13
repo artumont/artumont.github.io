@@ -10,8 +10,10 @@ profile:
   github: https://github.com/artumont
   linkedin: https://www.linkedin.com/in/artumont/
   summary: >-
-    Backend and DevOps engineer. I build APIs, queues and the infrastructure
-    they run on, and keep all of it boring under load.
+    I build services and the infrastructure that runs them. At an industrial
+    automation firm I designed and built SiaERP, the internal ERP's backend
+    with nine modules, its deployment system and the Proxmox and Cloudflare
+    setup underneath.
 
 skills:
   - group: Backend
