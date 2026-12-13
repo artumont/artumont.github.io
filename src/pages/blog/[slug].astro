@@ -1,0 +1,230 @@
+---
+import { getCollection, render } from "astro:content";
+import Card from "../../components/Card.astro";
+import Layout from "../../layouts/Layout.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  const published = posts
+    .filter((post) => import.meta.env.DEV || !post.data.draft)
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+  return published.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newer: published[index - 1] ?? null,
+      older: published[index + 1] ?? null,
+    },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+
+const { Content } = await render(post);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-CA", { timeZone: "UTC" });
+
+const minutes = Math.max(
+  1,
+  Math.round((post.body ?? "").trim().split(/\s+/).length / 200),
+);
+---
+
+<Layout title={`${post.data.title} · artumont.online`} description={post.data.description}>
+  <article class="mx-auto w-full max-w-7xl px-4 pt-5 pb-5 font-mono sm:px-8">
+    <Card class="w-full px-5 py-6 [--card-bg:75%] sm:px-8 sm:py-8">
+      <p class="text-sm text-comment">
+        <a
+          href="/blog/"
+          class="text-blue transition-colors hover:text-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+        >
+          <span class="text-green">~</span><span class="text-blue">/</span>blog
+        </a>
+        <span class="text-fg-gutter">$</span> cat {post.id}.md
+      </p>
+
+      <h1 class="mt-6 text-2xl font-semibold tracking-tight text-fg sm:text-3xl">
+        {post.data.title}
+      </h1>
+
+      <p class="mt-3 text-sm text-comment">
+        {formatDate(post.data.date)} · {minutes} min read
+        {
+          post.data.tags.map((tag) => (
+            <span class="whitespace-nowrap">· #{tag}</span>
+          ))
+        }
+      </p>
+
+      <div class="prose mt-8 max-w-3xl">
+        <Content />
+      </div>
+
+      <footer
+        class="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-fg-gutter pt-5 text-sm text-comment"
+      >
+        <a
+          href="/blog/"
+          class="transition-colors hover:text-blue focus-visible:text-blue"
+        >
+          [←] index
+        </a>
+        {older && (
+          <a
+            href={`/blog/${older.id}/`}
+            class="transition-colors hover:text-blue focus-visible:text-blue"
+          >
+            [older] {older.data.title}
+          </a>
+        )}
+        {newer && (
+          <a
+            href={`/blog/${newer.id}/`}
+            class="ml-auto transition-colors hover:text-blue focus-visible:text-blue"
+          >
+            [newer] {newer.data.title}
+          </a>
+        )}
+        <a href="/rss.xml" class="transition-colors hover:text-blue focus-visible:text-blue">
+          [rss]
+        </a>
+      </footer>
+    </Card>
+  </article>
+</Layout>
+
+<script>
+  const blocks = Array.from(
+    document.querySelectorAll<HTMLElement>('pre[data-language="mermaid"] > code'),
+  );
+
+  if (blocks.length > 0) {
+    const css = getComputedStyle(document.documentElement);
+    const v = (name: string, fallback: string) =>
+      css.getPropertyValue(name).trim() || fallback;
+
+    const bg = v("--color-bg", "#24283b");
+    const bgDark = v("--color-bg-dark", "#1f2335");
+    const bgDark1 = v("--color-bg-dark1", "#1b1e2d");
+    const highlight = v("--color-bg-highlight", "#292e42");
+    const fg = v("--color-fg", "#c0caf5");
+    const fgDark = v("--color-fg-dark", "#a9b1d6");
+    const gutter = v("--color-fg-gutter", "#3b4261");
+    const blue = v("--color-blue", "#7aa2f7");
+    const blue0 = v("--color-blue0", "#3d59a1");
+    const mono = v("--font-mono", "monospace");
+
+    const { default: mermaid } = await import("mermaid");
+
+    // Tokyo Night Storm variables for every diagram type mermaid ships.
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      fontFamily: mono,
+      themeVariables: {
+        darkMode: true,
+        background: bg,
+        fontFamily: mono,
+        fontSize: "14px",
+        textColor: fgDark,
+        titleColor: fg,
+        primaryColor: highlight,
+        primaryTextColor: fg,
+        primaryBorderColor: blue0,
+        secondaryColor: bgDark,
+        secondaryTextColor: fgDark,
+        secondaryBorderColor: gutter,
+        tertiaryColor: bgDark1,
+        tertiaryTextColor: fgDark,
+        tertiaryBorderColor: gutter,
+        lineColor: gutter,
+        mainBkg: highlight,
+        nodeBorder: blue0,
+        nodeTextColor: fg,
+        clusterBkg: bgDark,
+        clusterBorder: gutter,
+        edgeLabelBackground: bg,
+        actorBkg: highlight,
+        actorBorder: blue0,
+        actorTextColor: fg,
+        actorLineColor: gutter,
+        signalColor: fgDark,
+        signalTextColor: fgDark,
+        labelBoxBkgColor: highlight,
+        labelBoxBorderColor: blue0,
+        labelTextColor: fg,
+        loopTextColor: fgDark,
+        noteBkgColor: highlight,
+        noteBorderColor: gutter,
+        noteTextColor: fgDark,
+        activationBkgColor: bgDark,
+        activationBorderColor: blue0,
+        sequenceNumberColor: bg,
+        sectionBkgColor: highlight,
+        altSectionBkgColor: bgDark,
+        sectionBkgColor2: bgDark1,
+        gridColor: gutter,
+        taskBkgColor: blue0,
+        taskTextColor: fg,
+        taskTextDarkColor: bg,
+        taskTextOutsideColor: fgDark,
+        taskTextLightColor: fg,
+        activeTaskBkgColor: blue,
+        activeTaskBorderColor: blue,
+        doneTaskBkgColor: gutter,
+        doneTaskBorderColor: blue0,
+        critBkgColor: v("--color-red", "#f7768e"),
+        critBorderColor: v("--color-red1", "#db4b4b"),
+        todayLineColor: v("--color-orange", "#ff9e64"),
+        pie1: blue,
+        pie2: v("--color-magenta", "#bb9af7"),
+        pie3: v("--color-green", "#9ece6a"),
+        pie4: v("--color-orange", "#ff9e64"),
+        pie5: v("--color-cyan", "#7dcfff"),
+        pie6: v("--color-yellow", "#e0af68"),
+        pie7: v("--color-red", "#f7768e"),
+        pieStrokeColor: bg,
+        pieTitleTextColor: fg,
+        pieSectionTextColor: bg,
+        pieLegendTextColor: fgDark,
+        git0: blue,
+        git1: v("--color-magenta", "#bb9af7"),
+        git2: v("--color-green", "#9ece6a"),
+        git3: v("--color-orange", "#ff9e64"),
+        gitBranchLabel0: bg,
+        gitBranchLabel1: bg,
+        gitBranchLabel2: bg,
+        gitBranchLabel3: bg,
+        commitLabelColor: fgDark,
+        commitLabelBackground: bg,
+        tagLabelColor: fgDark,
+        tagLabelBackground: highlight,
+        stateBkg: highlight,
+        stateBorder: blue0,
+        labelBackgroundColor: bg,
+        compositeBackground: bgDark,
+        compositeBorder: gutter,
+        transitionColor: gutter,
+        transitionLabelColor: fgDark,
+        specialStateColor: blue,
+      },
+    });
+
+    for (const [index, code] of blocks.entries()) {
+      const pre = code.closest("pre");
+      if (!pre) continue;
+      const source = code.textContent ?? "";
+      try {
+        const { svg } = await mermaid.render(`mermaid-${index}`, source);
+        const figure = document.createElement("div");
+        figure.className = "mermaid-figure";
+        figure.innerHTML = svg;
+        pre.replaceWith(figure);
+      } catch (error) {
+        console.error("mermaid render failed", error);
+      }
+    }
+  }
+</script>

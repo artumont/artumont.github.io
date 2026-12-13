@@ -1,0 +1,57 @@
+---
+import { getCollection } from "astro:content";
+import Card from "./Card.astro";
+
+const all = await getCollection("blog");
+const posts = all
+  .filter((post) => import.meta.env.DEV || !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-CA", { timeZone: "UTC" });
+---
+
+<section
+  id="writing"
+  class="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-5 font-mono sm:px-8"
+>
+  <Card class="mt-4 px-5 py-6 [--card-bg:40%] sm:px-8 sm:py-8">
+    <p class="text-sm text-comment">
+      <span class="text-green">~</span> <span class="text-blue">/</span>blog$ ls
+      -t | head -3
+    </p>
+
+    {posts.length > 0 ? (
+      <ul class="mt-7 space-y-4">
+        {posts.map((post) => (
+          <li>
+            <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+              <a
+                href={`/blog/${post.id}/`}
+                class="text-fg transition-colors hover:text-blue focus-visible:text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+              >
+                {post.data.title}
+              </a>
+              <span class="ml-auto shrink-0 text-comment">
+                {formatDate(post.data.date)}
+              </span>
+            </div>
+            <p class="mt-1 max-w-3xl text-sm leading-6 text-fg-dark">
+              {post.data.description}
+            </p>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="mt-7 text-sm text-comment">no posts yet</p>
+    )}
+
+    <a
+      href="/blog/"
+      class="mt-6 inline-block text-sm text-comment transition-colors hover:text-blue focus-visible:text-blue focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+    >
+      all posts →
+    </a>
+  </Card>
+</section>

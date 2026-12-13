@@ -1,7 +1,20 @@
 ---
 import DigitBackground from "../components/DigitBackground.astro";
 import Navbar from "../components/Navbar.astro";
+import ResumeModal from "../components/ResumeModal.astro";
 import "../styles/global.css";
+
+type Props = {
+  title?: string;
+  description?: string;
+};
+
+const {
+  title = "artumont.online",
+  description = "Backend and DevOps engineer. APIs, queues and the infrastructure they run on.",
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? "https://artumont.online");
 ---
 
 <!doctype html>
@@ -9,12 +22,24 @@ import "../styles/global.css";
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
-		<title>artumont.online</title>
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta name="theme-color" content="#24283b" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/favicon-180.png" />
+		<link rel="alternate" type="application/rss+xml" title="artumont.online" href="/rss.xml" />
 	</head>
 	<body class="bg-background text-foreground">
 		<DigitBackground />
 		<Navbar />
 		<slot />
+		<ResumeModal />
 	</body>
 </html>
 
