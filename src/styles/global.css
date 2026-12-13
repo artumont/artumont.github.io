@@ -89,7 +89,6 @@
   border-radius: var(--radius-card);
   background: color-mix(in oklab, var(--color-bg) var(--card-bg, 10%), transparent);
   backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   text-shadow:
     0 1px 14px var(--color-bg),
     0 0 4px var(--color-bg);
