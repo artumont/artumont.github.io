@@ -3,22 +3,58 @@
   "title": "CV data",
   "type": "object",
   "additionalProperties": false,
-  "required": ["profile", "skills", "experience", "projects", "education"],
+  "required": [
+    "profile",
+    "skills",
+    "experience",
+    "projects",
+    "education"
+  ],
   "properties": {
     "profile": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "title", "location", "email", "website", "github", "linkedin", "summary"],
+      "required": [
+        "name",
+        "title",
+        "location",
+        "email",
+        "website",
+        "github",
+        "linkedin",
+        "summary"
+      ],
       "properties": {
-        "name": { "type": "string" },
-        "title": { "type": "string" },
-        "location": { "type": "string" },
-        "email": { "type": "string" },
-        "phone": { "type": "string" },
-        "website": { "type": "string" },
-        "github": { "type": "string" },
-        "linkedin": { "type": "string" },
-        "summary": { "type": "string" }
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        },
+        "github": {
+          "type": "string"
+        },
+        "linkedin": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "stack": {
+          "type": "string"
+        }
       }
     },
     "skills": {
@@ -26,10 +62,17 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["group", "items"],
+        "required": [
+          "group",
+          "items"
+        ],
         "properties": {
-          "group": { "type": "string" },
-          "items": { "type": "string" }
+          "group": {
+            "type": "string"
+          },
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -38,13 +81,34 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["title", "company", "period", "highlights"],
+        "required": [
+          "title",
+          "company",
+          "period",
+          "highlights"
+        ],
         "properties": {
-          "title": { "type": "string" },
-          "company": { "type": "string" },
-          "location": { "type": "string" },
-          "period": { "type": "string" },
-          "highlights": { "type": "array", "items": { "type": "string" } }
+          "title": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "context": {
+            "type": "string"
+          }
         }
       }
     },
@@ -53,13 +117,26 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "description"],
+        "required": [
+          "name",
+          "description"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "stack": { "type": "string" },
-          "period": { "type": "string" },
-          "description": { "type": "string" },
-          "link": { "type": "string" }
+          "name": {
+            "type": "string"
+          },
+          "stack": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "link": {
+            "type": "string"
+          }
         }
       }
     },
@@ -68,12 +145,23 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["institution", "program"],
+        "required": [
+          "institution",
+          "program"
+        ],
         "properties": {
-          "institution": { "type": "string" },
-          "location": { "type": "string" },
-          "program": { "type": "string" },
-          "period": { "type": "string" }
+          "institution": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "program": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          }
         }
       }
     },
@@ -82,11 +170,20 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "issuer"],
+        "required": [
+          "name",
+          "issuer"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "issuer": { "type": "string" },
-          "date": { "type": "string" }
+          "name": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
         }
       }
     },
@@ -95,10 +192,17 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "level"],
+        "required": [
+          "name",
+          "level"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "level": { "type": "string" }
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          }
         }
       }
     }

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, copyFileSync, existsSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,137 +18,171 @@ const tex = (value = "") =>
     .replace(/([&%$#_{}])/g, "\\$1")
     .replace(/~/g, "\\textasciitilde{}")
     .replace(/\^/g, "\\textasciicircum{}")
-    .replace(/–/g, "--")
-    .replace(/—/g, "---")
+    .replace(/[–—]/g, "--")
     .replace(/·/g, "\\textperiodcentered{}")
     .trim();
 
-const link = (url, label) =>
-  `\\href{${url.replace(/([%#])/g, "\\$1")}}{${label ?? tex(url)}}`;
+const href = (url) => String(url).replace(/([%#])/g, "\\$1");
+
+const link = (url, label) => `\\href{${href(url)}}{${label ?? tex(url)}}`;
+
+const shortUrl = (url) =>
+  String(url)
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/$/, "");
+
+const joinLine = (parts, separator = " \\enspace{\\color{gutter}|}\\enspace ") =>
+  parts.filter(Boolean).join(separator);
 
 const { profile } = data;
 
-const shortUrl = (url) =>
-  url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
-
-const contactLine = (parts) => parts.filter(Boolean).join(" $\\cdot$ ");
-
 const contact = [
-  contactLine([
+  joinLine([
     tex(profile.location),
     link(`mailto:${profile.email}`, tex(profile.email)),
     profile.phone ? tex(profile.phone) : null,
   ]),
-  contactLine([
-    link(profile.website, tex(shortUrl(profile.website))),
-    link(profile.github, tex(shortUrl(profile.github))),
+  joinLine([
     link(profile.linkedin, tex(shortUrl(profile.linkedin))),
+    link(profile.github, tex(shortUrl(profile.github))),
+    link(profile.website, tex(shortUrl(profile.website))),
   ]),
-].join("\\\\[0.1em]\n");
+].join("\\par\n");
 
-const role = (title, org, location, period) => {
-  const place = location ? `, ${tex(location)}` : "";
-  return `\\textbf{${tex(org)}}\\hfill{\\color{muted}${tex(period)}}\\\\[0.1em]
-{\\color{accent}\\bfseries ${tex(title)}}${place}`;
-};
+const section = (title, body) =>
+  body ? `\\sectionhead{${title}}\n${body}\n` : "";
+
+const skillsBlock = data.skills
+  .map(
+    (group) =>
+      `\\noindent
+\\parbox[t]{3.15cm}{\\footnotesize\\color{muted}\\textls[90]{\\MakeUppercase{${tex(group.group)}}}}\\hspace{0.35em}%
+\\parbox[t]{13.05cm}{${tex(group.items)}}\\par
+\\vspace{0.25em}`,
+  )
+  .join("\n");
 
 const experience = data.experience
   .map((job) => {
+    const meta = joinLine([
+      job.context ? tex(job.context) : null,
+      job.location ? tex(job.location) : null,
+    ]);
     const items = job.highlights
       .map((point) => `  \\item ${tex(point)}`)
       .join("\n");
-    return `${role(job.title, job.company, job.location, job.period)}
+    return `{\\bfseries ${tex(job.title)}, ${tex(job.company)}}\\hfill{\\color{muted}\\small ${tex(job.period)}}\\par
+${meta ? `{\\color{muted}\\small ${meta}}\\par` : ""}
 \\begin{itemize}
 ${items}
 \\end{itemize}`;
   })
-  .join("\n\\par\\vspace{0.5em}\n");
+  .join("\n\\vspace{0.45em}\n");
+
+const projectAside = (project) => {
+  if (project.link) {
+    return `\\hfill{\\color{muted}\\footnotesize ${tex(shortUrl(project.link))}}`;
+  }
+  if (project.period) {
+    return `\\hfill{\\color{muted}\\small ${tex(project.period)}}`;
+  }
+  return "";
+};
 
 const projects = data.projects
   .map((project) => {
     const name = project.link
       ? link(project.link, `\\textbf{${tex(project.name)}}`)
       : `\\textbf{${tex(project.name)}}`;
-    const stack = project.stack
-      ? ` {\\color{muted}\\small ${tex(project.stack)}}`
-      : "";
-    const period = project.period
-      ? `\\hfill{\\color{muted}${tex(project.period)}}`
-      : "";
-    return `${name}${stack}${period}\\\\[0.1em]
+    const repo = projectAside(project);
+    return `${name}${repo}\\par
+${project.stack ? `{\\color{muted}\\small ${tex(project.stack)}}\\par` : ""}
 ${tex(project.description)}\\par`;
   })
-  .join("\n\\vspace{0.5em}\n");
-
-const skills = data.skills
-  .map(
-    (group) =>
-      `\\textbf{${tex(group.group)}}: ${tex(group.items)}`,
-  )
-  .join("\\\\[0.15em]\n");
+  .join("\n\\vspace{0.45em}\n");
 
 const education = (data.education ?? [])
-  .map(
-    (entry) => `${role(entry.program, entry.institution, entry.location, entry.period)}`,
-  )
-  .join("\n");
+  .map((entry) => {
+    const place = joinLine([
+      entry.institution ? tex(entry.institution) : null,
+      entry.location ? tex(entry.location) : null,
+      entry.period ? tex(entry.period) : null,
+      entry.expected ? tex(entry.expected) : null,
+    ]);
+    return `{\\bfseries ${tex(entry.program)}} {\\color{muted}/ ${place}}\\par`;
+  })
+  .join("");
 
 const certifications = (data.certifications ?? [])
-  .map(
-    (cert) =>
-      `\\textbf{${tex(cert.name)}} \\hfill{\\color{muted}${tex(cert.date)}}\\\\[0.1em]
-{\\color{muted}${tex(cert.issuer)}}\\par`,
-  )
-  .join("\n\\vspace{0.4em}\n");
+  .map((cert) => {
+    const year = String(cert.date ?? "").match(/\d{4}/)?.[0];
+    return year ? `${tex(cert.name)} (${year})` : tex(cert.name);
+  })
+  .join(", ");
 
 const languages = (data.languages ?? [])
-  .map((language) => `${tex(language.name)} (${tex(language.level)})`)
-  .join(" $\\cdot$ ");
+  .map((language) => `${tex(language.name)} ${tex(language.level).toLowerCase()}`)
+  .join(", ");
 
-const source = `\\documentclass[10pt,a4paper]{article}
+const trailing = [
+  certifications ? `Certifications: ${certifications}.` : null,
+  languages ? `Languages: ${languages}.` : null,
+]
+  .filter(Boolean)
+  .join("\\par\n");
+
+const educationBlock = [education, trailing].filter(Boolean).join("\n\\vspace{0.2em}\n");
+
+const source = `\\documentclass[9.5pt,a4paper]{article}
 \\usepackage[T1]{fontenc}
 \\usepackage[utf8]{inputenc}
-\\usepackage{lmodern}
-\\usepackage[left=1.4cm,right=1.4cm,top=1.3cm,bottom=1.3cm]{geometry}
+\\usepackage{helvet}
+\\renewcommand{\\familydefault}{\\sfdefault}
+\\usepackage[left=1.5cm,right=1.5cm,top=1.45cm,bottom=1.35cm]{geometry}
 \\usepackage{xcolor}
 \\usepackage{enumitem}
-\\usepackage{titlesec}
+\\usepackage{microtype}
 \\usepackage[hidelinks]{hyperref}
 
 \\definecolor{accent}{HTML}{2F4A8F}
 \\definecolor{muted}{HTML}{5A607D}
+\\definecolor{gutter}{HTML}{8A90A6}
 
 \\pagestyle{empty}
 \\setlength{\\parindent}{0pt}
-\\setlength{\\parskip}{0pt}
-
-\\titleformat{\\section}
-  {\\normalfont\\bfseries\\color{accent}\\large}
-  {}{0em}{}[\\vspace{-0.6em}{\\color{accent!25}\\rule{\\linewidth}{0.4pt}}]
-\\titlespacing*{\\section}{0pt}{0.9em}{0.45em}
-
+\\setlength{\\parskip}{0.15em}
 \\setlist[itemize]{
-  leftmargin=1.1em,
-  itemsep=0.05em,
-  topsep=0.2em,
+  leftmargin=1.05em,
+  itemsep=0.22em,
+  topsep=0.25em,
   parsep=0pt,
   label=\\textbullet
 }
 
+\\newcommand{\\sectionhead}[1]{%
+  \\par\\vspace{0.95em}%
+  {\\color{accent}\\bfseries\\fontsize{8.5}{10}\\selectfont\\textls[140]{\\MakeUppercase{#1}}}\\par
+  \\vspace{0.3em}{\\color{accent!30}\\rule{\\linewidth}{0.5pt}}\\par
+  \\vspace{0.55em}%
+}
+
 \\begin{document}
+\\fontsize{9.5}{12.4}\\selectfont
 
-{\\LARGE\\bfseries ${tex(profile.name)}}\\\\[0.2em]
-{\\color{accent}\\bfseries ${tex(profile.title)}}\\\\[0.3em]
-{\\small\\color{muted}${contact}}
+{\\fontsize{21}{24}\\selectfont\\bfseries ${tex(profile.name)}}\\par
+\\vspace{0.35em}
+{\\bfseries\\color{accent}\\fontsize{10.5}{13}\\selectfont ${tex(profile.title)}}${
+  profile.stack ? ` \\enspace{\\color{muted}\\normalsize / ${tex(profile.stack)}}` : ""
+}\\par
+\\vspace{0.5em}
+{\\small\\color{muted}
+${contact}\\par}
 
-\\section*{Summary}
-${tex(profile.summary)}
-${skills ? `\n\\section*{Skills}\n${skills}` : ""}
-${experience ? `\n\\section*{Experience}\n${experience}` : ""}
-${projects ? `\n\\section*{Projects}\n${projects}` : ""}
-${education ? `\n\\section*{Education}\n${education}` : ""}
-${certifications ? `\n\\section*{Certifications}\n${certifications}` : ""}
-${languages ? `\n\\section*{Languages}\n${languages}` : ""}
+${section("Skills", skillsBlock)}
+${section("Experience", experience)}
+${section("Projects", projects)}
+${section("Education", educationBlock)}
 
 \\end{document}
 `;
@@ -157,7 +191,6 @@ const workDir = mkdtempSync(join(tmpdir(), "cv-"));
 
 try {
   const texPath = join(workDir, "cv.tex");
-  const { writeFileSync } = await import("node:fs");
   writeFileSync(texPath, source);
 
   for (let pass = 0; pass < 2; pass++) {
@@ -174,7 +207,6 @@ try {
 } catch (error) {
   if (error.code === "ENOENT" && existsSync(outPath)) {
     console.warn("cv: pdflatex not found, keeping existing public/cv.pdf");
-    process.exitCode = 0;
   } else {
     console.error("cv: build failed");
     console.error(error.stdout?.toString() ?? error.message);

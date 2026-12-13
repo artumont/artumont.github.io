@@ -2,6 +2,7 @@
 profile:
   name: Arturo Montes
   title: Backend & DevOps Engineer
+  stack: Python, Go, Terraform, Docker, Cloudflare
   location: Nuevo León, México
   email: artumontg@gmail.com
   phone: "+52 81 2446 4219"
@@ -27,6 +28,7 @@ skills:
 experience:
   - title: Backend & DevOps Engineer
     company: Servicios de Automatización e Instrumentación SA de CV
+    context: Industrial automation firm
     location: Nuevo León, México
     period: Nov 2025 - Present
     highlights:
@@ -83,7 +85,7 @@ education:
   - institution: Universidad Tecmilenio
     location: San Nicolás, Nuevo León
     program: B.Eng. Software Development
-    period: Aug 2024 - Present (5th of 8 semesters)
+    period: Aug 2024 - expected 2028
 
 certifications:
   - name: AWS Academy Graduate - Cloud Operations
