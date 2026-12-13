@@ -30,9 +30,41 @@ const minutes = Math.max(
   1,
   Math.round((post.body ?? "").trim().split(/\s+/).length / 200),
 );
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: post.data.date.toISOString(),
+  keywords: post.data.tags.join(", "),
+  url: `https://artumont.online/blog/${post.id}/`,
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": `https://artumont.online/blog/${post.id}/`,
+  },
+  author: {
+    "@type": "Person",
+    name: "Arturo Montes",
+    url: "https://artumont.online",
+  },
+  publisher: {
+    "@type": "Person",
+    name: "Arturo Montes",
+    url: "https://artumont.online",
+  },
+};
 ---
 
-<Layout title={`${post.data.title} · artumont.online`} description={post.data.description}>
+<Layout
+  title={`${post.data.title} · artumont.online`}
+  description={post.data.description}
+  type="article"
+  publishedTime={post.data.date}
+  tags={post.data.tags}
+  jsonLd={jsonLd}
+>
   <article class="mx-auto w-full max-w-7xl px-4 pt-5 pb-5 font-mono sm:px-8">
     <Card class="w-full px-5 py-6 [--card-bg:75%] sm:px-8 sm:py-8">
       <p class="text-sm text-comment">

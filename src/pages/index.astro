@@ -5,9 +5,53 @@ import Projects from "../components/Projects.astro";
 import Experience from "../components/Experience.astro";
 import Certifications from "../components/Certifications.astro";
 import LatestPosts from "../components/LatestPosts.astro";
+
+const site = "https://artumont.online";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${site}/#person`,
+      name: "Arturo Montes",
+      jobTitle: "Backend & DevOps Engineer",
+      url: site,
+      email: "mailto:artumontg@gmail.com",
+      image: `${site}/og.png`,
+      sameAs: [
+        "https://github.com/artumont",
+        "https://www.linkedin.com/in/artumont/",
+      ],
+      knowsAbout: [
+        "Python",
+        "Go",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "Kubernetes",
+        "Terraform",
+        "Ansible",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site}/#website`,
+      url: site,
+      name: "artumont.online",
+      description:
+        "Backend and DevOps engineer. APIs, queues and the infrastructure they run on.",
+      publisher: { "@id": `${site}/#person` },
+      inLanguage: "en",
+    },
+  ],
+};
 ---
 
-<Layout>
+<Layout
+  image="/og.png"
+  jsonLd={jsonLd}
+>
   <Hero />
 	<Experience />
 	<Projects />
